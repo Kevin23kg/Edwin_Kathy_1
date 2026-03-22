@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flores Amarillas</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 10px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: #e000ff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Pétalos */
+        .petalo {
+            position: absolute;
+            background-color: #f1c40f;
+            border-radius: 50% 0% 50% 50%;
+            opacity: 0.8;
+            pointer-events: none;
+            z-index: 1;
+            animation: caerPetalo 6s linear infinite;
+        }
+        @keyframes caerPetalo {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translate(calc(-100px + 200px * var(--dir)), 110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* 1. ANIMACIÓN DEL ÁRBOL (BROTA PRIMERO) */
+        .area-arbol {
+            width: 250px;
+            height: 250px;
+            overflow: hidden;
+            position: relative;
+            z-index: 5;
+            opacity: 0;
+            animation: brotarArbol 3s ease-out forwards;
+            animation-delay: 0.5s;
+        }
+        @keyframes brotarArbol {
+            0% { opacity: 0; transform: scale(0.5) translateY(100px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .arbol-img { width: 100%; height: 100%; object-fit: contain; }
+
+        /* 2. CONTADOR CON LÍNEA (APARECE SEGUNDO) */
+        .timer-box {
+            text-align: center;
+            margin: 20px 0;
+            opacity: 0;
+            animation: fadeIn 2s ease-in forwards;
+            animation-delay: 3.5s; /* Después del árbol */
+            width: 90%;
+            max-width: 500px;
+        }
+        .linea-negra { border-top: 2px solid #333; margin-bottom: 10px; }
+        #clock { font-size: 1.1rem; font-weight: bold; color: #444; }
+
+        /* 3. CARTA CON TEXTO (APARECE AL FINAL Y SE ESCRIBE) */
+        .carta-contenedor {
+            background-color: #fff0eb;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            width: 90%;
+            max-width: 500px;
+            z-index: 10;
+            opacity: 0;
+            animation: fadeInCarta 1.5s ease-out forwards;
+            animation-delay: 6s; /* Al final de la secuencia */
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* EFECTO MÁQUINA DE ESCRIBIR RECUPERADO */
+        .typing {
+            overflow: hidden; /* Oculta el texto que no se ha "escrito" */
+            white-space: nowrap; /* Mantiene el texto en una sola línea para la animación */
+            width: 0; /* Empieza con ancho cero */
+            font-size: 1rem;
+            color: #4a4a4a;
+            border-right: none; /* Sin cursor parpadeante "I" */
+        }
+
+        /* Tiempos de animación para cada frase */
+        .t1 { animation: typing 2.5s steps(40, end) forwards; animation-delay: 7.5s; }
+        .t2 { animation: typing 3s steps(40, end) forwards; animation-delay: 10.5s; }
+        .t3 { animation: typing 3s steps(40, end) forwards; animation-delay: 14s; }
+        .dedicatoria { animation: typing 2s steps(40, end) forwards; animation-delay: 17.5s; text-align: right; color: #d4af37; font-weight: bold; }
+
+        @keyframes typing { from { width: 0; } to { width: 100%; } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeInCarta { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- AJUSTES PARA CELULAR --- */
+        @media (max-width: 600px) {
+            .area-arbol { width: 180px; height: 180px; }
+            #clock { font-size: 1rem; }
+            .typing { 
+                font-size: 0.9rem;
+                /* IMPORTANTE: Si la frase es muy larga para el cel, se cortará un poco */
+                /* white-space: nowrap; es necesario para el efecto, así que las frases deben ser cortas */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="area-arbol">
+        <img src="arbol.png" alt="Árbol Corazón" class="arbol-img">
+    </div>
+
+    <div class="timer-box">
+        <div class="linea-negra"></div>
+        <span style="font-size: 0.9rem; color: #666; display:block; margin-bottom:5px;">Mi amor por ti comenzó hace...</span>
+        <div id="clock">Calculando tiempo...</div>
+    </div>
+
+    <div class="carta-contenedor">
+        <p class="typing t1">Flores Amarillas para el amor de mi vida:</p>
+        <p class="typing t2">Si pudiera elegir un lugar seguro, sería a tu lado.</p>
+        <p class="typing t3">"Cuanto más tiempo estoy contigo más te amo"</p>
+        <p class="typing dedicatoria">— I Love You! —</p>
+    </div>
+
+    <script>
+        // Fecha de aniversario
+        const startDate = new Date(2016, 2, 22).getTime(); 
+
+        function updateTimer() {
+            const now = new Date().getTime();
+            const diff = now - startDate;
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+            document.getElementById("clock").innerHTML = `${d}d ${h}h ${m}m ${s}s`;
+        }
+
+        function crearPetalo() {
+            const p = document.createElement('div');
+            p.classList.add('petalo');
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.top = '-5vh';
+            p.style.setProperty('--dir', Math.random());
+            const size = Math.random() * 10 + 5 + 'px';
+            p.style.width = size; p.style.height = size;
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 7000);
+        }
+
+        setInterval(crearPetalo, 300);
+        setInterval(updateTimer, 1000);
+        updateTimer();
+    </script>
+</body>
+</html>
